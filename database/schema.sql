@@ -1,6 +1,6 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS emotion_tracker;
-USE emotion_tracker;
+CREATE DATABASE IF NOT EXISTS mantauemosi_db;
+USE mantauemosi_db;
 
 -- Create User table
 CREATE TABLE IF NOT EXISTS users (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS emotion_records (
     emotionID VARCHAR(36) PRIMARY KEY DEFAULT (UUID()),
     userID VARCHAR(36) NOT NULL,
-    emotionType ENUM('Senang', 'Sedih', 'Marah', 'Cemas', 'Lelah', 'Bosan', 'Bersemangat', 'Tenang') NOT NULL,
+    emotionType ENUM('Senang', 'Sedih', 'Marah', 'Cemas', 'Lelah', 'Bosan', 'Bersemangat', 'Tenang', 'Terkejut', 'Jijik') NOT NULL,
     description TEXT,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (userID) REFERENCES users(userID) ON DELETE CASCADE

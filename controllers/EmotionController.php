@@ -15,9 +15,9 @@ class EmotionController {
 
     public function recordEmotion($userId, $data) {
         // Validate input
-        $validEmotions = ['Senang', 'Sedih', 'Marah', 'Cemas', 'Lelah', 'Bosan', 'Bersemangat', 'Tenang'];
-        
-        if (!in_array($data['emotionType'], $validEmotions)) {
+        $validEmotions = ['Senang', 'Sedih', 'Marah', 'Cemas', 'Lelah', 'Bosan', 'Bersemangat', 'Tenang', 'Terkejut', 'Jijik'];
+
+        if (!in_array($data['emotionType'] ?? '', $validEmotions, true)) {
             throw new Exception('Emosi tidak valid');
         }
 

@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = $emotionController->recordEmotion(
             $_SESSION['user_id'],
             [
-                'emotionType' => $_POST['emotionType'],
+                'emotionType' => $_POST['emotionType'] ?? '',
                 'description' => $_POST['description'] ?? ''
             ]
         );
@@ -67,6 +67,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
             
             <form action="" method="POST" class="space-y-6">
+                <section class="rounded-lg border border-blue-100 bg-blue-50 p-4">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="font-semibold text-blue-900">Deteksi via Kamera</h3>
+                            <p class="text-sm text-blue-800">Prediksi diproses di browser. Gambar kamera tidak dikirim atau disimpan.</p>
+                        </div>
+                        <button
+                            type="button"
+                            id="cameraToggle"
+                            aria-expanded="false"
+                            aria-controls="cameraPanel"
+                            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            Deteksi via Kamera
+                        </button>
+                    </div>
+
+                    <div id="cameraPanel" class="mt-4 space-y-4" hidden>
+                        <p id="cameraStatus" class="text-sm text-gray-700" role="status" aria-live="polite">
+                            Tekan “Mulai Kamera” untuk memuat model dan meminta izin kamera.
+                        </p>
+                        <div id="cameraViewport" class="relative w-full overflow-hidden rounded-lg bg-gray-900" style="aspect-ratio: 4 / 3;" hidden>
+                            <video id="emotionVideo" class="absolute inset-0 h-full w-full object-contain" autoplay muted playsinline></video>
+                            <canvas id="emotionOverlay" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="startCamera" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
+                                Mulai Kamera
+                            </button>
+                            <button type="button" id="stopCamera" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>
+                                Hentikan Kamera
+                            </button>
+                            <button type="button" id="useDetectedEmotion" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50" disabled>
+                                Ambil &amp; Gunakan Emosi
+                            </button>
+                        </div>
+                        <p id="cameraConfidence" class="text-sm font-medium text-blue-800" aria-live="polite"></p>
+                        <p class="text-xs text-gray-500">Skor model hanya perkiraan ekspresi wajah, bukan diagnosis atau ukuran pasti perasaan Anda.</p>
+                    </div>
+                </section>
+
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="emotionType">
                         Pilih Emosi Anda
@@ -128,6 +169,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <span>Tenang</span>
                             </div>
                         </label>
+                        <label class="emotion-option">
+                            <input type="radio" name="emotionType" value="Terkejut" class="hidden peer">
+                            <div class="p-4 border-2 rounded-lg text-center cursor-pointer hover:bg-blue-50 peer-checked:border-blue-500 peer-checked:bg-blue-50">
+                                <div class="text-4xl mb-2">😮</div>
+                                <span>Terkejut</span>
+                            </div>
+                        </label>
+                        <label class="emotion-option">
+                            <input type="radio" name="emotionType" value="Jijik" class="hidden peer">
+                            <div class="p-4 border-2 rounded-lg text-center cursor-pointer hover:bg-blue-50 peer-checked:border-blue-500 peer-checked:bg-blue-50">
+                                <div class="text-4xl mb-2">🤢</div>
+                                <span>Jijik</span>
+                            </div>
+                        </label>
                     </div>
                 </div>
 
@@ -164,5 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script src="../assets/js/emotion-camera.js"></script>
 </body>
 </html>

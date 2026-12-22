@@ -27,32 +27,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($password) < 8) {
         $error = 'Password minimal 8 karakter';
     } else {
-        // Cek apakah email sudah terdaftar
-        require_once __DIR__ . '/../models/User.php';
-        $userModel = new User();
-        
-        if ($userModel->findByEmail($email)) {
-            $error = 'Email sudah terdaftar';
-        } else {
-            // Buat akun baru
-            $userId = uniqid('usr_', true);
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-            
-            $userData = [
-                'userID' => $userId,
-                'name' => $name,
-                'email' => $email,
-                'password' => $hashedPassword,
-                'role' => $role
-            ];
-            
-            if ($userModel->create($userData)) {
-                $success = 'Pendaftaran berhasil! Silakan login.';
-                // Kosongkan form
-                $name = $email = '';
+        try {
+            // Cek apakah email sudah terdaftar
+            require_once __DIR__ . '/../models/User.php';
+            $userModel = new User();
+
+            if ($userModel->findByEmail($email)) {
+                $error = 'Email sudah terdaftar';
             } else {
-                $error = 'Terjadi kesalahan. Silakan coba lagi.';
+                // Buat akun baru
+                $userId = uniqid('usr_', true);
+                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+                $userData = [
+                    'userID' => $userId,
+                    'name' => $name,
+                    'email' => $email,
+                    'password' => $hashedPassword,
+                    'role' => $role
+                ];
+
+                if ($userModel->create($userData)) {
+                    $success = 'Pendaftaran berhasil! Silakan login.';
+                    // Kosongkan form
+                    $name = $email = '';
+                } else {
+                    $error = 'Terjadi kesalahan. Silakan coba lagi.';
+                }
             }
+        } catch (PDOException $e) {
+            error_log('Registration database query failed: ' . $e->getMessage());
+            $error = 'Terjadi kesalahan saat mengakses database. Silakan coba lagi.';
+        } catch (RuntimeException $e) {
+            error_log('Registration database connection failed: ' . $e->getMessage());
+            $error = 'Layanan pendaftaran sedang tidak tersedia karena database tidak dapat diakses.';
         }
     }
 }

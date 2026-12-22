@@ -151,7 +151,9 @@ $notifications = $notificationModel->getUserNotifications($userId, 5);
                     '#8B5CF6', // purple
                     '#EC4899', // pink
                     '#14B8A6', // teal
-                    '#F97316'  // orange
+                    '#F97316', // orange
+                    '#0EA5E9', // sky
+                    '#059669'  // emerald
                 ]
             }]
         };

@@ -1,6 +1,14 @@
 <?php
 // Application configuration
-define('BASE_URL', 'https://mantauemosi.sgp.dom.my.id/');
+$baseUrl = 'https://mantauemosi.sgp.dom.my.id/';
+if (
+    PHP_SAPI === 'cli-server'
+    && isset($_SERVER['HTTP_HOST'], $_SERVER['SERVER_NAME'])
+    && in_array($_SERVER['SERVER_NAME'], ['localhost', '127.0.0.1'], true)
+) {
+    $baseUrl = 'http://' . $_SERVER['HTTP_HOST'] . '/';
+}
+define('BASE_URL', $baseUrl);
 
 // Start session if not already started
 if (session_status() === PHP_SESSION_NONE) {
